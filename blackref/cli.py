@@ -27,7 +27,8 @@ def _format_content(
     wayback: bool,
 ) -> str:
     """Format one BibTeX document."""
-    bib = bibtexparser.loads(content)
+    parser = bibtexparser.bparser.BibTexParser(ignore_nonstandard_types=False)
+    bib = bibtexparser.loads(content, parser=parser)
     return formatter(
         bib,
         display_order_fields,
