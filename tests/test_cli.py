@@ -110,6 +110,25 @@ class TestCLI:
             # Check that file still exists (was modified in place)
             assert Path("test.bib").exists()
 
+    def test_cli_write_back_preserves_biblatex_entries(self):
+        """Keep BibLaTeX entries alongside standard BibTeX entries."""
+        runner = CliRunner()
+        with runner.isolated_filesystem():
+            path = Path("refs.bib")
+            path.write_text(
+                "@article{paper, title={A study}, year={2024}}\n"
+                "@online{manual, title={User manual}, "
+                "url={https://example.org/guide}, year={2025}}\n"
+            )
+
+            result = runner.invoke(main, ["--write-back", str(path)])
+
+            assert result.exit_code == 0
+            formatted = path.read_text()
+            assert "@article{paper," in formatted
+            assert "@online{manual," in formatted
+            assert "https://example.org/guide" in formatted
+
     def test_cli_write_back_multiple_files(self):
         """Test write-back functionality for multiple files."""
         runner = CliRunner()
